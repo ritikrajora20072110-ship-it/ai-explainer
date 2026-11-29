@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables
+.env
+.env.local
+
+# Vercel
+.vercel
+
+# macOS system files
+.DS_Store
+
+# Temporary outputs & extracted frames
+output/
+output_frames/
+video_frames/
+sample_video.mp4
+bin/
+
+# IDE / Editor folders
+.vscode/
+.idea/
