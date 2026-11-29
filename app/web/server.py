@@ -202,25 +202,30 @@ def get_live_dashboard():
 @app.post("/api/live/parse-intent")
 def parse_live_intent(req: LiveSpeechRequest):
     """Parses spoken text from microphone and generates dynamic stroke paths."""
-    color_map = {
-        "black": (30, 30, 35),
-        "blue": (20, 50, 140),
-        "red": (210, 35, 45),
-        "green": (35, 145, 60),
-    }
-    rgb = color_map.get(req.color.lower(), (30, 30, 35))
-    result = LiveIntentParser.parse_speech_to_strokes(
-        text=req.text,
-        current_canvas_cursor=(req.cursor_x, req.cursor_y),
-        pen_color=rgb,
-        scale=req.scale,
-        occupied_regions=req.occupied_regions,
-    )
-    # Persist utterance to MongoDB
-    doc_id = MongoDBManager.save_utterance(req.text, result)
-    if doc_id:
-        result["db_id"] = doc_id
-    return result
+    try:
+        color_map = {
+            "black": (30, 30, 35),
+            "blue": (20, 50, 140),
+            "red": (210, 35, 45),
+            "green": (35, 145, 60),
+        }
+        rgb = color_map.get(req.color.lower(), (30, 30, 35))
+        result = LiveIntentParser.parse_speech_to_strokes(
+            text=req.text,
+            current_canvas_cursor=(req.cursor_x, req.cursor_y),
+            pen_color=rgb,
+            scale=req.scale,
+            occupied_regions=req.occupied_regions,
+        )
+        try:
+            doc_id = MongoDBManager.save_utterance(req.text, result)
+            if doc_id:
+                result["db_id"] = doc_id
+        except Exception as db_err:
+            pass
+        return result
+    except Exception as e:
+        return JSONResponse({"error": str(e), "intent": "error", "paths": []}, status_code=200)
 
 @app.get("/api/live/history")
 def get_live_history(limit: int = 50):
