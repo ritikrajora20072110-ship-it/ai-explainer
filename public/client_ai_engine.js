@@ -388,27 +388,35 @@ const ClientWhiteboardAI = (() => {
                 strokes.push({
                     points: interpolateLine(bx - 200, by + bh / 2, bx + 200, by + bh / 2, 24),
                     color: [60, 60, 70],
-                    width: 3.8
+                    width: 3.8,
+                    start_time: 0.0,
+                    end_time: 0.2
                 });
 
                 // Hatch marks for rough surface ground
                 for (let hx = bx - 180; hx <= bx + 180; hx += 24) {
                     strokes.push({
-                        points: interpolateLine(hx, by + bh / 2, hx - 14, by + bh / 2 + 15, 4),
+                        points: interpolateLine(hx, by + bh / 2, hx - 14, by + bh / 2 + 15, 6),
                         color: [140, 140, 150],
-                        width: 2.2
+                        width: 2.2,
+                        start_time: 0.05,
+                        end_time: 0.15
                     });
                 }
 
-                // Block rectangle
-                const rectPts = [
-                    { x: bx - bw / 2, y: by + bh / 2 },
-                    { x: bx - bw / 2, y: by - bh / 2 },
-                    { x: bx + bw / 2, y: by - bh / 2 },
-                    { x: bx + bw / 2, y: by + bh / 2 },
-                    { x: bx - bw / 2, y: by + bh / 2 }
-                ];
-                strokes.push({ points: rectPts, color: [20, 50, 140], width: 4.0 });
+                // Block rectangle with fully interpolated perimeter lines
+                const rectPts = [];
+                rectPts.push(...interpolateLine(bx - bw / 2, by + bh / 2, bx - bw / 2, by - bh / 2, 12));
+                rectPts.push(...interpolateLine(bx - bw / 2, by - bh / 2, bx + bw / 2, by - bh / 2, 16));
+                rectPts.push(...interpolateLine(bx + bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2, 12));
+                rectPts.push(...interpolateLine(bx + bw / 2, by + bh / 2, bx - bw / 2, by + bh / 2, 16));
+                strokes.push({
+                    points: rectPts,
+                    color: [20, 50, 140],
+                    width: 4.0,
+                    start_time: 0.1,
+                    end_time: 0.4
+                });
 
                 // Centered mass label 'm'
                 strokes.push(...generateTextStrokes("m", bx - 14, by - 20, 42, [20, 50, 140]).strokes);

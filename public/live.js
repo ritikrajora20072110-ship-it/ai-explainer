@@ -170,8 +170,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const lineWidth = stroke.width || 3.5;
 
             // Swift duration: 30ms to 120ms per stroke
-            const rawDuration = Math.max(0.04, (stroke.end_time - stroke.start_time));
-            const durationMs = Math.max(30, (rawDuration * 1000) / (speedMultiplier * 2.5));
+            const sStart = (typeof stroke.start_time === "number" && !isNaN(stroke.start_time)) ? stroke.start_time : 0.0;
+            const sEnd = (typeof stroke.end_time === "number" && !isNaN(stroke.end_time)) ? stroke.end_time : (sStart + 0.2);
+            const rawDuration = Math.max(0.04, (sEnd - sStart) || 0.15);
+            const durationMs = Math.max(25, (rawDuration * 1000) / (speedMultiplier * 2.5));
             const startTime = performance.now();
 
             let lastDrawnIdx = 0;
