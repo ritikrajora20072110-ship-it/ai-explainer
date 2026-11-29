@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pw-live-whiteboard-ai
+    env: python
+    plan: free
+    region: oregon
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.web.server:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: pw_whiteboard_ai
+      - key: PYTHON_VERSION
+        value: 3.11.9
