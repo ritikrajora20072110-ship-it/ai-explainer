@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // API base URL helper (supports relative or custom backend host)
+    function getApiBaseUrl() {
+        return window.API_BASE_URL || localStorage.getItem("API_BASE_URL") || "";
+    }
     const canvas = document.getElementById("whiteboardCanvas");
     const ctx = canvas.getContext("2d");
     const stylus = document.getElementById("stylusIndicator");
@@ -85,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (canvasMetricsBadge) {
             canvasMetricsBadge.textContent = "🟢 Space: 100% Free (0 Items)";
         }
-        fetch("/api/live/parse-intent", {
+        fetch(`${getApiBaseUrl()}/api/live/parse-intent`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: "clear", cursor_x: 100, cursor_y: 100, occupied_regions: [] }),
@@ -260,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
         statusText.textContent = `Analyzing educational meaning: "${cleanText}"...`;
 
         try {
-            const resp = await fetch("/api/live/parse-intent", {
+            const resp = await fetch(`${getApiBaseUrl()}/api/live/parse-intent`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

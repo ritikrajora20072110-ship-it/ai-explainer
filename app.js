@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+    function getApiBaseUrl() {
+        return window.API_BASE_URL || localStorage.getItem("API_BASE_URL") || "";
+    }
     const video = document.getElementById("solutionVideo");
     const transcriptContainer = document.getElementById("transcriptContainer");
     const instructionsContainer = document.getElementById("instructionsContainer");
@@ -28,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Load sample information
     async function loadSampleInfo() {
         try {
-            const resp = await fetch("/api/sample-info");
+            const resp = await fetch(`${getApiBaseUrl()}/api/sample-info`);
             const data = await resp.json();
             transcriptData = data.transcript;
 
@@ -138,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnGenerate.innerHTML = `<span class="btn-icon">⏳</span> Rendering Video...`;
 
         try {
-            const resp = await fetch("/api/generate", { method: "POST" });
+            const resp = await fetch(`${getApiBaseUrl()}/api/generate`, { method: "POST" });
             const res = await resp.json();
             if (res.status === "success") {
                 video.src = "/api/video?t=" + new Date().getTime();
