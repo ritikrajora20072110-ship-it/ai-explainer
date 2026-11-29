@@ -89,6 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (canvasMetricsBadge) {
             canvasMetricsBadge.textContent = "🟢 Space: 100% Free (0 Items)";
         }
+        if (typeof ClientWhiteboardAI !== "undefined") {
+            ClientWhiteboardAI.reset();
+        }
         fetch(`${getApiBaseUrl()}/api/live/parse-intent`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -264,20 +267,45 @@ document.addEventListener("DOMContentLoaded", () => {
         statusText.textContent = `Analyzing educational meaning: "${cleanText}"...`;
 
         try {
-            const resp = await fetch(`${getApiBaseUrl()}/api/live/parse-intent`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    text: cleanText,
-                    cursor_x: currentCursor.x,
-                    cursor_y: currentCursor.y,
-                    color: currentColor,
-                    scale: 1.0,
-                    occupied_regions: occupiedRegions,
-                }),
-            });
+            let data = null;
+            const isStaticHost = window.location.hostname.endsWith("github.io") || window.location.protocol === "file:";
 
-            const data = await resp.json();
+            // If on GitHub Pages without a custom API URL, execute instantly via ClientWhiteboardAI
+            if (!isStaticHost || getApiBaseUrl()) {
+                try {
+                    let fetchOpts = {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            text: cleanText,
+                            cursor_x: currentCursor.x,
+                            cursor_y: currentCursor.y,
+                            color: currentColor,
+                            scale: 1.0,
+                            occupied_regions: occupiedRegions,
+                        }),
+                    };
+                    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+                        fetchOpts.signal = AbortSignal.timeout(2500);
+                    }
+                    const resp = await fetch(`${getApiBaseUrl()}/api/live/parse-intent`, fetchOpts);
+                    if (resp.ok) {
+                        data = await resp.json();
+                    }
+                } catch (fetchErr) {
+                    console.log("Backend offline or unreachable, switching to ClientWhiteboardAI:", fetchErr.message);
+                }
+            }
+
+            // Seamless Client-Side AI Engine fallback for GitHub Pages / static hosting
+            if (!data && typeof ClientWhiteboardAI !== "undefined") {
+                data = ClientWhiteboardAI.processUtterance(cleanText, currentCursor, currentColor, occupiedRegions);
+            }
+
+            if (!data) {
+                statusText.textContent = "AI engine initialization failed.";
+                return;
+            }
             intentTag.textContent = data.intent || "recognized";
 
             if (data.meaning && aiMeaningDisplay) {
