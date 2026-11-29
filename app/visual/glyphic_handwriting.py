@@ -1,7 +1,11 @@
 import math
 from typing import List, Tuple, Dict, Any, Optional
 import numpy as np
-from scipy.interpolate import splprep, splev
+try:
+    from scipy.interpolate import splprep, splev
+    HAS_SCIPY = True
+except ImportError:
+    HAS_SCIPY = False
 
 from app.models.schemas import StrokePath, StrokePoint
 
@@ -144,14 +148,27 @@ class GlyphicHandwritingEngine:
         if len(pts) < 3:
             return points
 
-        k_val = min(2, len(pts) - 1)
-        try:
-            tck, u = splprep([pts[:, 0], pts[:, 1]], k=k_val, s=0.002)
-            u_fine = np.linspace(0, 1, num_points)
-            x_fine, y_fine = splev(u_fine, tck)
-            return list(zip(x_fine, y_fine))
-        except Exception:
-            return points
+        if HAS_SCIPY:
+            k_val = min(2, len(pts) - 1)
+            try:
+                tck, u = splprep([pts[:, 0], pts[:, 1]], k=k_val, s=0.002)
+                u_fine = np.linspace(0, 1, num_points)
+                x_fine, y_fine = splev(u_fine, tck)
+                return list(zip(x_fine, y_fine))
+            except Exception:
+                pass
+
+        # Pure numpy smooth spline subdivision (Chaikin algorithm)
+        p = pts.copy()
+        for _ in range(3):
+            q = 0.75 * p[:-1] + 0.25 * p[1:]
+            r = 0.25 * p[:-1] + 0.75 * p[1:]
+            p = np.empty((2 * len(q) + 1, 2), dtype=float)
+            p[0] = pts[0]
+            p[1:-1:2] = q
+            p[2:-1:2] = r
+            p[-1] = pts[-1]
+        return [(float(pt[0]), float(pt[1])) for pt in p]
 
     @classmethod
     def _compute_length(cls, pts: List[Tuple[float, float]]) -> float:
