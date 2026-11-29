@@ -39,6 +39,30 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 def get_index():
     return FileResponse(str(STATIC_DIR / "index.html"))
 
+@app.get("/index.html")
+def get_index_html():
+    return FileResponse(str(STATIC_DIR / "index.html"))
+
+@app.get("/live.html")
+def get_live_html():
+    return FileResponse(str(STATIC_DIR / "live.html"))
+
+@app.get("/style.css")
+def get_style_css():
+    return FileResponse(str(STATIC_DIR / "style.css"), media_type="text/css")
+
+@app.get("/live.css")
+def get_live_css():
+    return FileResponse(str(STATIC_DIR / "live.css"), media_type="text/css")
+
+@app.get("/app.js")
+def get_app_js():
+    return FileResponse(str(STATIC_DIR / "app.js"), media_type="application/javascript")
+
+@app.get("/live.js")
+def get_live_js():
+    return FileResponse(str(STATIC_DIR / "live.js"), media_type="application/javascript")
+
 @app.get("/api/sample-info")
 def get_sample_info():
     """Returns sample transcript and plan for instant UI inspection."""
