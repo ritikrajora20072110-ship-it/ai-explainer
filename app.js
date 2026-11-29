@@ -31,12 +31,31 @@ document.addEventListener("DOMContentLoaded", () => {
     // Load sample information
     async function loadSampleInfo() {
         try {
-            const resp = await fetch(`${getApiBaseUrl()}/api/sample-info`);
-            const data = await resp.json();
-            transcriptData = data.transcript;
+            let data = null;
+            try {
+                const resp = await fetch(`${getApiBaseUrl()}/api/sample-info`);
+                if (resp.ok) {
+                    data = await resp.json();
+                }
+            } catch (e) {
+                // fallback to static file
+            }
 
-            renderTranscript(transcriptData);
-            renderStaticInstructions();
+            if (!data) {
+                const staticResp = await fetch("sample_audio_transcript.json");
+                if (staticResp.ok) {
+                    const rawTranscript = await staticResp.json();
+                    data = { transcript: rawTranscript };
+                }
+            }
+
+            if (data && data.transcript) {
+                transcriptData = data.transcript;
+                renderTranscript(transcriptData);
+                renderStaticInstructions();
+            } else {
+                throw new Error("Transcript unavailable");
+            }
         } catch (err) {
             console.error("Failed to load sample info:", err);
             transcriptContainer.innerHTML = `<div class="error-msg">Failed to load transcript</div>`;
