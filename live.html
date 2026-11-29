@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Voice Whiteboard AI — PhysicsWallah</title>
+    <link rel="stylesheet" href="/static/live.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="live-app-container">
+        <!-- Header -->
+        <header class="live-header">
+            <div class="brand-group">
+                <div class="brand-avatar">PW</div>
+                <div class="brand-meta">
+                    <h1>Live Voice Whiteboard AI</h1>
+                    <span class="brand-tag">Speak into your mic — AI automatically draws formulas, diagrams & steps</span>
+                </div>
+            </div>
+            
+            <div class="nav-switch">
+                <a href="/" class="nav-link">← Video Production Studio</a>
+                <span class="nav-badge">🎙️ Live Voice Canvas</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="live-grid">
+            <!-- Left: Interactive Drawing Canvas -->
+            <section class="canvas-card">
+                <div class="canvas-toolbar">
+                    <div class="tool-group">
+                        <span class="toolbar-label">Pen Color:</span>
+                        <div class="color-palette">
+                            <button class="color-dot active" data-color="black" style="background: #1e1e24;" title="Black"></button>
+                            <button class="color-dot" data-color="blue" style="background: #1b3b6f;" title="Blue"></button>
+                            <button class="color-dot" data-color="red" style="background: #d90429;" title="Red"></button>
+                            <button class="color-dot" data-color="green" style="background: #2b9348;" title="Green"></button>
+                        </div>
+                    </div>
+
+                    <div class="tool-group">
+                        <span class="toolbar-label">Speed:</span>
+                        <select id="selectSpeed" class="select-input">
+                            <option value="1.0">Real-time (Teacher)</option>
+                            <option value="2.0">2x Fast</option>
+                            <option value="4.0">Instant</option>
+                        </select>
+                    </div>
+
+                    <div class="canvas-actions">
+                        <button id="btnClearCanvas" class="btn btn-outline" title="Clear Canvas">
+                            🗑️ Clear Board
+                        </button>
+                        <button id="btnExportImg" class="btn btn-outline" title="Export as PNG">
+                            📷 Save Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="canvas-viewport">
+                    <canvas id="whiteboardCanvas" width="1600" height="900"></canvas>
+                    <div id="stylusIndicator" class="stylus-indicator" style="display: none;"></div>
+                </div>
+
+                <div class="canvas-footer">
+                    <span id="canvasStatusText" class="status-msg">Ready. Click the microphone to start live teaching stream.</span>
+                    <div class="metrics-group">
+                        <span id="canvasMetricsBadge" class="metrics-badge">🟢 Space: 100% Free (0 Items)</span>
+                        <span class="watermark-note">PhysicsWallah Education AI</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Voice Control & Speech Inspector -->
+            <aside class="voice-sidebar">
+                <!-- Microphone Hub -->
+                <div class="voice-card">
+                    <div class="voice-card-header">
+                        <h2>Voice Controller</h2>
+                        <span id="micBadge" class="status-badge badge-idle">Mic Standby</span>
+                    </div>
+
+                    <div class="mic-action-box">
+                        <button id="btnToggleMic" class="mic-circle-btn">
+                            <span class="mic-icon">🎙️</span>
+                            <span id="micBtnLabel" class="mic-label">Click & Speak</span>
+                        </button>
+                        <div id="audioWave" class="audio-wave">
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                        </div>
+                    </div>
+
+                    <!-- Direct Text Input (Fallback / Instant Testing) -->
+                    <div class="text-input-box">
+                        <input type="text" id="manualSpeechInput" placeholder="Or type teacher prompt here..." class="prompt-field">
+                        <button id="btnSendPrompt" class="btn btn-send">Draw</button>
+                    </div>
+                </div>
+
+                <!-- Live Recognized Speech & AI Meaning Feed -->
+                <div class="feed-card">
+                    <div class="feed-header">
+                        <h3>Real-Time Live Teacher Feed</h3>
+                        <span class="live-pulse-dot" title="Live stream active"></span>
+                    </div>
+                    
+                    <div class="feed-section">
+                        <span class="section-micro-label">Teacher Spoke (Live):</span>
+                        <div id="recognizedTextDisplay" class="recognized-box">
+                            <span class="placeholder-text">Click the microphone above and speak naturally in Hindi, English, or Hinglish...</span>
+                        </div>
+                    </div>
+
+                    <div class="feed-section">
+                        <span class="section-micro-label">Real Educational Meaning (Groq AI Brain):</span>
+                        <div id="aiMeaningDisplay" class="meaning-box">
+                            <span class="placeholder-text">AI understands context, concepts, and formulas in real-time...</span>
+                        </div>
+                    </div>
+
+                    <div id="intentBadgeContainer" class="intent-row">
+                        <span class="intent-label">Canvas Action:</span>
+                        <span id="intentTag" class="intent-tag">—</span>
+                    </div>
+                </div>
+
+                <!-- Live Stream Session Log -->
+                <div class="session-card">
+                    <div class="session-header">
+                        <h3>Live Stream Activity Log</h3>
+                        <button id="btnClearLog" class="btn-text-action">Clear Log</button>
+                    </div>
+                    <div id="sessionLogList" class="session-log-list">
+                        <div class="log-empty-state">No speech events yet. Speak into the mic to start live stream.</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="/static/live.js"></script>
+</body>
+</html>
