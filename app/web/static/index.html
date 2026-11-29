@@ -86,7 +86,7 @@
                         <button id="btnGenerate" class="btn btn-primary">
                             <span class="btn-icon">⚡</span> Re-Render Video
                         </button>
-                        <a id="btnDownload" href="/api/video" download="annotated_solution.mp4" class="btn btn-secondary">
+                        <a id="btnDownload" href="annotated_solution.mp4" download="annotated_solution.mp4" class="btn btn-secondary">
                             <span class="btn-icon">📥</span> Download Video (2.4MB)
                         </a>
                     </div>
@@ -96,6 +96,7 @@
                     <!-- Video Mode -->
                     <div id="videoWrapper" class="video-wrapper">
                         <video id="solutionVideo" controls playsinline preload="auto">
+                            <source src="annotated_solution.mp4" type="video/mp4">
                             <source src="/api/video" type="video/mp4">
                             Your browser does not support the video tag.
                         </video>
@@ -103,7 +104,7 @@
 
                     <!-- Slide Mode -->
                     <div id="slideWrapper" class="slide-wrapper" style="display: none;">
-                        <img id="slideImg" src="/api/slide" alt="Question Slide">
+                        <img id="slideImg" src="question_slide.png" alt="Question Slide">
                     </div>
                 </div>
 
