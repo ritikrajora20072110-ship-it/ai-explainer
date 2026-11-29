@@ -35,40 +35,75 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # Mount static frontend
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def get_index():
     return FileResponse(str(STATIC_DIR / "index.html"))
 
-@app.get("/index.html")
+@app.api_route("/index.html", methods=["GET", "HEAD"])
 def get_index_html():
     return FileResponse(str(STATIC_DIR / "index.html"))
 
-@app.get("/live.html")
+@app.api_route("/live.html", methods=["GET", "HEAD"])
 def get_live_html():
     return FileResponse(str(STATIC_DIR / "live.html"))
 
-@app.get("/style.css")
+@app.api_route("/style.css", methods=["GET", "HEAD"])
 def get_style_css():
     return FileResponse(str(STATIC_DIR / "style.css"), media_type="text/css")
 
-@app.get("/live.css")
+@app.api_route("/live.css", methods=["GET", "HEAD"])
 def get_live_css():
     return FileResponse(str(STATIC_DIR / "live.css"), media_type="text/css")
 
-@app.get("/app.js")
+@app.api_route("/app.js", methods=["GET", "HEAD"])
 def get_app_js():
     return FileResponse(str(STATIC_DIR / "app.js"), media_type="application/javascript")
 
-@app.get("/live.js")
+@app.api_route("/live.js", methods=["GET", "HEAD"])
 def get_live_js():
     return FileResponse(str(STATIC_DIR / "live.js"), media_type="application/javascript")
+
+@app.api_route("/client_ai_engine.js", methods=["GET", "HEAD"])
+def get_client_ai_engine():
+    return FileResponse(str(STATIC_DIR / "client_ai_engine.js"), media_type="application/javascript")
+
+@app.api_route("/annotated_solution.mp4", methods=["GET", "HEAD"])
+def get_static_mp4():
+    p = STATIC_DIR / "annotated_solution.mp4"
+    if not p.exists():
+        p = OUTPUT_DIR / "annotated_solution.mp4"
+    if p.exists():
+        return FileResponse(str(p), media_type="video/mp4")
+    return JSONResponse({"error": "Video not found"}, status_code=404)
+
+@app.api_route("/sample_audio_transcript.json", methods=["GET", "HEAD"])
+def get_static_transcript():
+    p = STATIC_DIR / "sample_audio_transcript.json"
+    if not p.exists():
+        p = BASE_DIR / "sample_audio_transcript.json"
+    if p.exists():
+        return FileResponse(str(p), media_type="application/json")
+    return JSONResponse({"error": "Transcript not found"}, status_code=404)
+
+@app.api_route("/question_slide.png", methods=["GET", "HEAD"])
+def get_static_question_slide():
+    p = STATIC_DIR / "question_slide.png"
+    if not p.exists():
+        p = BASE_DIR / "question_slide.png"
+    if p.exists():
+        return FileResponse(str(p), media_type="image/png")
+    return JSONResponse({"error": "Slide not found"}, status_code=404)
 
 @app.get("/api/sample-info")
 def get_sample_info():
     """Returns sample transcript and plan for instant UI inspection."""
-    transcript_path = BASE_DIR / "sample_audio_transcript.json"
-    slide_path = BASE_DIR / "question_slide.png"
-    video_path = OUTPUT_DIR / "annotated_solution.mp4"
+    transcript_path = STATIC_DIR / "sample_audio_transcript.json"
+    if not transcript_path.exists():
+        transcript_path = BASE_DIR / "sample_audio_transcript.json"
+
+    video_path = STATIC_DIR / "annotated_solution.mp4"
+    if not video_path.exists():
+        video_path = OUTPUT_DIR / "annotated_solution.mp4"
 
     transcript_data = {}
     if transcript_path.exists():
@@ -80,9 +115,9 @@ def get_sample_info():
         "title": "Find the distance between the points A(1, 2) and B(4, 6)",
         "subject": "Mathematics (2D Coordinate Geometry)",
         "audio_file": "/api/audio",
-        "video_file": "/api/video" if video_path.exists() else None,
+        "video_file": "annotated_solution.mp4" if video_path.exists() else "/api/video",
         "transcript": transcript_data,
-        "slide_image": "/api/slide",
+        "slide_image": "question_slide.png",
         "video_exists": video_path.exists(),
         "video_size_mb": round(os.path.getsize(video_path) / (1024 * 1024), 2) if video_path.exists() else 0.0,
     }
@@ -103,7 +138,9 @@ def get_audio():
 
 @app.get("/api/video")
 def get_video():
-    video_path = OUTPUT_DIR / "annotated_solution.mp4"
+    video_path = STATIC_DIR / "annotated_solution.mp4"
+    if not video_path.exists():
+        video_path = OUTPUT_DIR / "annotated_solution.mp4"
     if video_path.exists():
         return FileResponse(str(video_path), media_type="video/mp4")
     return JSONResponse({"error": "Video not found"}, status_code=404)

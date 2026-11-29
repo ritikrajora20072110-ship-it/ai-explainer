@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhysicsWallah AI Explainer — Automated Teacher Annotation System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-logo">PW</div>
+                <div class="brand-titles">
+                    <h1>Automated Whiteboard Annotation AI</h1>
+                    <span class="brand-sub">Internship Assignment • Speech-to-Whiteboard Synthesis Engine</span>
+                </div>
+            </div>
+            <div class="header-badges">
+                <a href="live.html" class="badge badge-purple" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                    🎙️ Open Live Voice Whiteboard →
+                </a>
+                <span class="badge badge-blue">SymPy Solver</span>
+                <span class="badge badge-emerald">Glyphic Splines</span>
+                <span class="badge badge-orange">FFmpeg Compositor</span>
+            </div>
+        </header>
+
+        <!-- Pipeline Steps Tracker Bar -->
+        <div class="pipeline-bar">
+            <div class="pipeline-step completed">
+                <div class="step-num">1</div>
+                <div class="step-info">
+                    <span class="step-title">Teacher Voice</span>
+                    <span class="step-desc">Hindi/Hinglish Audio</span>
+                </div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="pipeline-step completed">
+                <div class="step-num">2</div>
+                <div class="step-info">
+                    <span class="step-title">Speech Recognition</span>
+                    <span class="step-desc">Whisper Timestamps</span>
+                </div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="pipeline-step completed">
+                <div class="step-num">3</div>
+                <div class="step-info">
+                    <span class="step-title">Central AI Brain</span>
+                    <span class="step-desc">SymPy 2D Geometry</span>
+                </div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="pipeline-step completed">
+                <div class="step-num">4</div>
+                <div class="step-info">
+                    <span class="step-title">Visual Generator</span>
+                    <span class="step-desc">Glyphic Pen Splines</span>
+                </div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="pipeline-step completed">
+                <div class="step-num">5</div>
+                <div class="step-info">
+                    <span class="step-title">Final Video</span>
+                    <span class="step-desc">2208x1250 @ 30fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace Grid -->
+        <main class="workspace-grid">
+            <!-- Left Pane: Video Player / Whiteboard Preview -->
+            <section class="viewport-card">
+                <div class="card-header">
+                    <div class="view-tabs">
+                        <button class="tab-btn active" id="tabVideo">Rendered MP4 Video</button>
+                        <button class="tab-btn" id="tabSlide">Static Slide Canvas</button>
+                    </div>
+                    <div class="video-actions">
+                        <button id="btnGenerate" class="btn btn-primary">
+                            <span class="btn-icon">⚡</span> Re-Render Video
+                        </button>
+                        <a id="btnDownload" href="annotated_solution.mp4" download="annotated_solution.mp4" class="btn btn-secondary">
+                            <span class="btn-icon">📥</span> Download Video (2.4MB)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="media-container">
+                    <!-- Video Mode -->
+                    <div id="videoWrapper" class="video-wrapper">
+                        <video id="solutionVideo" controls playsinline preload="auto">
+                            <source src="annotated_solution.mp4" type="video/mp4">
+                            <source src="/api/video" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+
+                    <!-- Slide Mode -->
+                    <div id="slideWrapper" class="slide-wrapper" style="display: none;">
+                        <img id="slideImg" src="question_slide.png" alt="Question Slide">
+                    </div>
+                </div>
+
+                <!-- Video Metadata Bar -->
+                <div class="meta-strip">
+                    <div class="meta-item">
+                        <span class="meta-label">Problem:</span>
+                        <span class="meta-val">Distance between A(1, 2) and B(4, 6)</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Target Answer:</span>
+                        <span class="meta-val highlight-green">Option (C) — 5 units</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Resolution:</span>
+                        <span class="meta-val">2208 × 1250 (PW Native)</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Duration:</span>
+                        <span class="meta-val" id="metaDuration">01:10 (70s)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Pane: Transcript & Timed Steps -->
+            <aside class="sidebar-pane">
+                <!-- Transcript Card -->
+                <div class="side-card">
+                    <div class="side-card-title">
+                        <span class="icon">🎙️</span> Speech-to-Text & Word Timestamps
+                    </div>
+                    <div class="transcript-scroll" id="transcriptContainer">
+                        <!-- Populated by JS -->
+                        <div class="loading-placeholder">Loading teacher audio transcript...</div>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step AI Instructions Card -->
+                <div class="side-card">
+                    <div class="side-card-title">
+                        <span class="icon">✏️</span> Visual Stroke Timeline (Glyphic)
+                    </div>
+                    <div class="instructions-list" id="instructionsContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
