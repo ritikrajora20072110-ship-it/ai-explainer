@@ -93,26 +93,7 @@
 
 ---
 
-## 3. Interview Notes: Key Engineering Decisions & Thinking
-
-> *As noted in the PW screening guidelines, these notes capture the architectural tradeoffs and technical reasoning behind the implementation.*
-
-1. **Why Stroke Skeletal Paths instead of TTF Fonts?**
-   - Font rendering creates instant glyph appearances or clumsy opacity fades that look fake. Real teacher whiteboard videos rely on continuous, time-extended pen movement where strokes unfold from left to right or top to bottom. Centerline trajectory modeling is the only way to achieve authentic stylus dynamics.
-
-2. **Handling Hinglish & Mathematical Speech Ambiguity:**
-   - Teachers frequently say *"under root"* instead of *"square root"*, *"whole square"* instead of *"to the power of 2"*, and mix Hindi transition words (*"to yahan se..."*, *"isko calculate karenge..."*).
-   - Our system decouples phonetic alignment from semantic math solving: Whisper captures the exact timestamps of spoken terms, while SymPy computes the mathematically rigorous expressions.
-
-3. **Spatial Collision Avoidance:**
-   - In educational video production, handwriting must never overlap the question statement or obscure watermark branding. The vision analyzer measures bounding boxes and defines a designated right-hand/bottom workspace with strict margin guards.
-
-4. **In-Memory Pipe Streaming vs. Disk Storage:**
-   - A 70-second video at 30 fps produces 2,100 frames. At 2208×1250, saving 2,100 uncompressed PNGs to disk would consume over 15 GB of temporary I/O, destroying performance. Streaming raw RGB bytes directly to FFmpeg `stdin` eliminates disk I/O completely and enables 14-second end-to-end rendering.
-
----
-
-## 4. Quickstart Guide
+## 3. Quickstart Guide
 
 ### Prerequisites
 - macOS or Linux with Python 3.10+
@@ -166,7 +147,7 @@ python3 -m unittest tests/test_pipeline.py -v
 
 ---
 
-## 5. Project Directory Structure
+## 4. Project Directory Structure
 
 ```
 Ai explainer/
