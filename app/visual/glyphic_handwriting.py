@@ -158,17 +158,20 @@ class GlyphicHandwritingEngine:
             except Exception:
                 pass
 
-        # Pure numpy smooth spline subdivision (Chaikin algorithm)
-        p = pts.copy()
-        for _ in range(3):
-            q = 0.75 * p[:-1] + 0.25 * p[1:]
-            r = 0.25 * p[:-1] + 0.75 * p[1:]
-            p = np.empty((2 * len(q) + 1, 2), dtype=float)
-            p[0] = pts[0]
-            p[1:-1:2] = q
-            p[2:-1:2] = r
-            p[-1] = pts[-1]
-        return [(float(pt[0]), float(pt[1])) for pt in p]
+        # Pure Python smooth spline subdivision (Chaikin algorithm)
+        p = [(float(pt[0]), float(pt[1])) for pt in pts]
+        for _ in range(2):
+            new_p = [p[0]]
+            for i in range(len(p) - 1):
+                p0 = p[i]
+                p1 = p[i + 1]
+                q = (0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1])
+                r = (0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1])
+                new_p.append(q)
+                new_p.append(r)
+            new_p.append(p[-1])
+            p = new_p
+        return p
 
     @classmethod
     def _compute_length(cls, pts: List[Tuple[float, float]]) -> float:
